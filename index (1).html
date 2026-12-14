@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konum Kütüphanesi</title>
+<meta name="theme-color" content="#0f5c4c">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEcUlEQVR4Xu3cXXLTQBBF4YTilQoLyxKyC9bBXqliA1RKlDD+lXV7Rn27z/dsyxJz3Bonwa9vH+8vwF5f9j4R+ERAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQfJVenY5v378fnhN339+e/iYProHtKWYM2dPad5T04B2dHPLeqieJbULKDCdq5OpW0aNAhqXzqnlVfpk1CKgOen0zKj+x/j59awOfOlpKk+gDOtX/o5WdgJlqKfDKKoZUKp6FglPKUTBgNIuVdoTU1QLKPkiJT+9HUoFZLE8Fie5XZ2AjBbG6FQfKhKQ3ZLYnfAtFQIyXQzT0z5jH5D1Mlif/MI+IBzLO6AC72D3SzAOyP2fvsYvOowDQgauAZUZP+6/Kav85xy73fp7wmLVhnh9+3gPOdBMgxZy+9+hHn4CeTCBPm1PZ7E8flBGXvz2QOHL9mw9q91PvCX80ibwCyiWGIH49AJaBxSy/CEH8WUWUOCQD1z4wEMFXuAcZgFFCVzy0211Qx0DCq+nc0MdA0KgdgENGj9th5BTQHYbzH28LtMpICTUK6Ch96+ed7FeASEcAUFCQJAQECQEBAkBQdIroAk/o5vwEqn0CgjhCAgSp4BCfo489BYTcvCQy5zGKSAk1DGgkDlxadBhk+sY0Ij/0tWzntbfDxS45IGHsmM2gWI3mCELH3KQVewFTmAWUDhx+cWnF9A9IGU/RD0vL3w7x4ntt49B6Ww/gTz4do5/1iz4fqDtLL8fSLnvpOU4flp/jEcI10206fv1Ft/LcQ0ISRgH5PuuPWN9IcYBIQPvgKzfuwv3S/AOCIezD8j6HWx98gv7gArcBaxVCMhUgfFTZAI5DqEa9dQJCEepcwszek8bnepDdQJyvJEVUCogC5XGT8E9UPLlSX56OzCBICkYUNp3edoTUxQMiN30TDUDSqjk+Cm4iV5VXbBsmEAzFK65ckBJli3JaQxSOSB20xMUD+hwtcdP5U00u+k5mEADlR8/LSYQO6Ghukyg+cNg/iseoktAkzWpp8stbNFnUWdiAsVrVWqvgFot7Ry9ApqgW6PtAhq6wEMPnlO7gNhNx+oY0CANx0+vj/Gnei72CEygGG2L7BtQ2yWP1TegwN105xZbBxSicz19N9Gr5suvYwJJ6I+AiEBCQPt304wf9kBQMYH+enacPPv4qghoD+pZERAf6SUE9J8to2XLY/ogIEgI6Nz9AcP4OUNAT6CeSwR0BaFsR0DXXTZEVVcRECQEdNPpyGH83EJAkBDQPcvgYfzcQUAPUM99BAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBATJH3EL7lVqNQJqAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEcUlEQVR4Xu3cXXLTQBBF4YTilQoLyxKyC9bBXqliA1RKlDD+lXV7Rn27z/dsyxJz3Bonwa9vH+8vwF5f9j4R+ERAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQfJVenY5v378fnhN339+e/iYProHtKWYM2dPad5T04B2dHPLeqieJbULKDCdq5OpW0aNAhqXzqnlVfpk1CKgOen0zKj+x/j59awOfOlpKk+gDOtX/o5WdgJlqKfDKKoZUKp6FglPKUTBgNIuVdoTU1QLKPkiJT+9HUoFZLE8Fie5XZ2AjBbG6FQfKhKQ3ZLYnfAtFQIyXQzT0z5jH5D1Mlif/MI+IBzLO6AC72D3SzAOyP2fvsYvOowDQgauAZUZP+6/Kav85xy73fp7wmLVhnh9+3gPOdBMgxZy+9+hHn4CeTCBPm1PZ7E8flBGXvz2QOHL9mw9q91PvCX80ibwCyiWGIH49AJaBxSy/CEH8WUWUOCQD1z4wEMFXuAcZgFFCVzy0211Qx0DCq+nc0MdA0KgdgENGj9th5BTQHYbzH28LtMpICTUK6Ch96+ed7FeASEcAUFCQJAQECQEBAkBQdIroAk/o5vwEqn0CgjhCAgSp4BCfo489BYTcvCQy5zGKSAk1DGgkDlxadBhk+sY0Ij/0tWzntbfDxS45IGHsmM2gWI3mCELH3KQVewFTmAWUDhx+cWnF9A9IGU/RD0vL3w7x4ntt49B6Ww/gTz4do5/1iz4fqDtLL8fSLnvpOU4flp/jEcI10206fv1Ft/LcQ0ISRgH5PuuPWN9IcYBIQPvgKzfuwv3S/AOCIezD8j6HWx98gv7gArcBaxVCMhUgfFTZAI5DqEa9dQJCEepcwszek8bnepDdQJyvJEVUCogC5XGT8E9UPLlSX56OzCBICkYUNp3edoTUxQMiN30TDUDSqjk+Cm4iV5VXbBsmEAzFK65ckBJli3JaQxSOSB20xMUD+hwtcdP5U00u+k5mEADlR8/LSYQO6Ghukyg+cNg/iseoktAkzWpp8stbNFnUWdiAsVrVWqvgFot7Ry9ApqgW6PtAhq6wEMPnlO7gNhNx+oY0CANx0+vj/Gnei72CEygGG2L7BtQ2yWP1TegwN105xZbBxSicz19N9Gr5suvYwJJ6I+AiEBCQPt304wf9kBQMYH+enacPPv4qghoD+pZERAf6SUE9J8to2XLY/ogIEgI6Nz9AcP4OUNAT6CeSwR0BaFsR0DXXTZEVVcRECQEdNPpyGH83EJAkBDQPcvgYfzcQUAPUM99BAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBATJH3EL7lVqNQJqAAAAAElFTkSuQmCC">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#101614);--card:light-dark(#fff,#18211e);--ink:light-dark(#14201c,#e9efec);--mut:light-dark(#5d6b66,#94a39d);--pri:#0f5c4c;--acc:#ffcf3f;--line:light-dark(#dcdcd4,#2a3632);--red:#c8371e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 14px;cursor:pointer;background:var(--line);color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff;padding:18px 0 22px}
+header h1{margin:0;font-size:30px;line-height:1.05}
+header p{margin:4px 0 0;opacity:.8;font-size:14px}
+#get{width:100%;min-height:64px;margin-top:16px;background:var(--acc);color:#14201c;font-size:19px;border-radius:16px}
+#cur{margin-top:12px;background:rgba(255,255,255,.1);border-radius:14px;padding:12px;display:none}
+#cur .co{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+#cur .ac{font-size:13px;opacity:.85}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 auto}
+#cur input{background:#fff;color:#14201c;border:0}
+#save{background:var(--acc);color:#14201c}
+#qs{background:#3ddc97;color:#0b2a22}
+</style>
+<header><div class="wrap">
+<h1>Konum Kütüphanesi</h1>
+<p>Bulunduğun yeri al, kısa bir isimle kaydet, istediğin an gönder.</p>
+<button id="get">📍 Konumumu al</button>
+<div id="cur">
+<div class="co" id="co"></div>
+<div class="ac" id="ac"></div>
+<div class="row"><input id="nm" placeholder="Kısa isim (ör. Valilik otopark)" maxlength="40"></div>
+<div class="row"><input id="nt" placeholder="Not (isteğe bağlı)" maxlength="140"></div>
+<div class="row"><button id="save">Kaydet</button><button id="qs">Gönder</button></div>
+</div>
+</div></header>
+
+<style>
+main{padding:14px 0 90px}
+.bar{display:flex;gap:8px;align-items:center}
+.bar input{flex:1}
+.seg{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+.seg button{min-height:36px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line)}
+.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.it h3{margin:0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.it .nt{color:var(--mut);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.it .mt{color:var(--mut);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.it .dist{color:var(--pri);font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.acts.m{grid-template-columns:repeat(3,minmax(0,1fr))}
+.acts button{font-size:13px;padding:0 4px;min-height:42px}
+.acts .snd{background:var(--pri);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.ed{display:grid;gap:8px;margin-top:10px}
+.ed .row{margin:0}
+</style>
+<main class="wrap">
+<div class="bar"><input id="q" type="search" placeholder="Kütüphanede ara…"></div>
+<div class="seg" id="sort">
+<button data-s="new" class="on">En yeni</button><button data-s="near">En yakın</button><button data-s="az">A–Z</button>
+</div>
+<div id="list"></div>
+</main>
+
+<style>
+details.tools{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin:0 auto 30px;max-width:608px}
+details.tools summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details.tools p{font-size:14px;color:var(--mut);margin:6px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14201c;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:92vw;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#toast button{min-height:34px;background:var(--acc);color:#14201c}
+</style>
+<div class="wrap">
+<details class="tools"><summary>Elle ekle · Yedek</summary>
+<p>Google Haritalar bağlantısı ya da “40.99, 30.61” gibi koordinat yapıştır:</p>
+<input id="pi" placeholder="Bağlantı veya koordinat">
+<div class="row"><input id="pn" placeholder="Kısa isim" maxlength="40"><button id="pa">Ekle</button></div>
+<p>Kayıtlar yalnızca bu telefonun tarayıcısında durur. Ara ara yedek al.</p>
+<div class="row"><button id="ex">Yedeği indir</button><button id="cp">Yedeği kopyala</button></div>
+<div class="row"><button id="imb">Yedek dosyası yükle</button><input type="file" id="imf" accept=".json,application/json" hidden></div>
+</details>
+</div>
+<div id="toast"><span id="tm"></span><button id="tu" hidden>Geri al</button></div>
+
+<script>
+{
+const K='konum-kutuphanesi-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L=[],cur=null,here=null,sortBy='new',editId=null,undo=null,tt;
+try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){L=[]}
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){toast('Kayıt yapılamadı: tarayıcı depolaması kapalı')}};
+const f6=n=>Number(n).toFixed(6);
+const gm=p=>`https://www.google.com/maps?q=${f6(p.lat)},${f6(p.lon)}`;
+const dir=p=>`https://www.google.com/maps/dir/?api=1&destination=${f6(p.lat)},${f6(p.lon)}`;
+const msg=p=>[p.name?`📍 ${p.name}`:'📍 Konumum',p.note||'',gm(p)].filter(Boolean).join('\n');
+const fmtD=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function km(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fmtKm=d=>d<1?Math.round(d*1000)+' m':d<10?d.toFixed(1)+' km':Math.round(d)+' km';
+
+function toast(t,u){$('tm').textContent=t;$('tu').hidden=!u;undo=u||null;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',u?6000:2600)}
+$('tu').onclick=()=>{if(undo){undo();undo=null}$('toast').style.display='none'};
+
+async function share(p){
+  const text=msg(p);
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+  copy(text,'Mesaj kopyalandı, WhatsApp/BiP’e yapıştır');
+}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Kopyalandı')}catch(e){toast('Kopyalanamadı')}}
+
+function locate(btn,done){
+  if(!navigator.geolocation){toast('Bu tarayıcı konum vermiyor');return}
+  const old=btn.textContent;btn.textContent='Konum alınıyor…';btn.disabled=true;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    btn.textContent=old;btn.disabled=false;
+    done({lat:pos.coords.latitude,lon:pos.coords.longitude,acc:Math.round(pos.coords.accuracy)});
+  },err=>{
+    btn.textContent=old;btn.disabled=false;
+    toast(err.code===1?'Konum izni verilmedi. Tarayıcı ayarlarından izin ver.':'Konum alınamadı, açık alanda tekrar dene.');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+$('get').onclick=()=>locate($('get'),p=>{
+  cur=p;here=p;$('cur').style.display='block';
+  $('co').textContent=`${f6(p.lat)}, ${f6(p.lon)}`;
+  $('ac').textContent=`Doğruluk ±${p.acc} m${p.acc>50?' · düşük, birkaç saniye sonra tekrar alabilirsin':''}`;
+  $('nm').focus();render();
+});
+function add(p,name,note){
+  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name.trim()||'İsimsiz konum',note:(note||'').trim(),lat:p.lat,lon:p.lon,acc:p.acc??null,t:Date.now()};
+  L.unshift(it);persist();render();return it;
+}
+$('save').onclick=()=>{if(!cur)return;const nm=$('nm').value.trim();if(!nm){$('nm').focus();toast('Kısa bir isim yaz');return}
+  add(cur,nm,$('nt').value);$('nm').value='';$('nt').value='';$('cur').style.display='none';cur=null;toast('Kütüphaneye eklendi')};
+$('nm').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
+$('qs').onclick=()=>{if(!cur)return;
+  const nm=$('nm').value.trim()||('Gönderilen konum '+new Date().toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+  const it=add(cur,nm,$('nt').value);$('nm').value='';$('nt').value='';$('cur').style.display='none';cur=null;
+  toast('Kaydedildi, gönderiliyor');share(it)};
+
+function parse(s){
+  s=decodeURIComponent(s||'');
+  const m=s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|destination|ll)=(-?\d+\.?\d*),\s*(-?\d+\.?\d*)/)||s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if(!m)return null;const lat=+m[1],lon=+m[2];
+  return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
+}
+$('pa').onclick=()=>{const p=parse($('pi').value);
+  if(!p){toast(/goo\.gl|maps\.app/.test($('pi').value)?'Kısa link çözülemiyor; Haritalar’da koordinatı kopyala':'Koordinat bulunamadı');return}
+  add(p,$('pn').value);$('pi').value='';$('pn').value='';toast('Eklendi')};
+
+const backup=()=>JSON.stringify({app:'Konum Kütüphanesi',v:1,saved:new Date().toLocaleString('tr-TR'),items:L},null,1);
+$('ex').onclick=()=>{const b=new Blob([backup()],{type:'application/json'});const a=document.createElement('a');const d=new Date();
+  a.href=URL.createObjectURL(b);a.download=`konum-kutuphanesi-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('cp').onclick=()=>copy(backup(),'Yedek kopyalandı');
+$('imb').onclick=()=>$('imf').click();
+$('imf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d.items;const ids=new Set(L.map(x=>x.id));let n=0;
+    for(const x of arr)if(x&&isFinite(x.lat)&&isFinite(x.lon)&&!ids.has(x.id)){L.push({id:x.id||Math.random().toString(36).slice(2),name:String(x.name||'İsimsiz'),note:String(x.note||''),lat:+x.lat,lon:+x.lon,acc:x.acc??null,t:x.t||Date.now()});n++}
+    persist();render();toast(`${n} konum eklendi`)}catch(err){toast('Dosya okunamadı')}e.target.value=''};
+
+$('q').oninput=render;
+$('sort').onclick=e=>{const s=e.target.dataset.s;if(!s)return;
+  if(s==='near'&&!here){locate(e.target,p=>{here=p;setSort(s)});return}setSort(s)};
+function setSort(s){sortBy=s;for(const b of $('sort').children)b.classList.toggle('on',b.dataset.s===s);render()}
+
+function render(){
+  const q=$('q').value.trim().toLocaleLowerCase('tr');
+  let a=L.filter(x=>!q||(x.name+' '+x.note).toLocaleLowerCase('tr').includes(q));
+  if(sortBy==='az')a=[...a].sort((x,y)=>x.name.localeCompare(y.name,'tr'));
+  else if(sortBy==='near'&&here)a=[...a].sort((x,y)=>km(here,x)-km(here,y));
+  else a=[...a].sort((x,y)=>y.t-x.t);
+  $('list').innerHTML=a.length?a.map(x=>x.id===editId?`
+  <div class="it" data-id="${esc(x.id)}"><div class="ed">
+   <input data-f="name" value="${esc(x.name)}" maxlength="40">
+   <input data-f="note" value="${esc(x.note)}" placeholder="Not" maxlength="140">
+   <div class="row"><button data-a="ok" class="snd" style="background:var(--pri);color:#fff">Kaydet</button><button data-a="cancel">Vazgeç</button></div>
+  </div></div>`:`
+  <div class="it" data-id="${esc(x.id)}">
+   <h3>${esc(x.name)}</h3>
+   ${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
+   <div class="mt">${here?`<span class="dist">${fmtKm(km(here,x))}</span> · `:''}${fmtD(x.t)}${x.acc?` · ±${esc(x.acc)} m`:''}</div>
+   <div class="acts">
+    <button data-a="share" class="snd">Gönder</button>
+    <button data-a="map">Harita</button>
+    <button data-a="dir">Yol tarifi</button>
+    <button data-a="more">Diğer</button>
+   </div>
+  </div>`).join(''):`<div class="empty">${L.length?'Aramaya uyan konum yok.':'Henüz kayıtlı konum yok.<br>Yukarıdaki sarı butonla ilkini ekle.'}</div>`;
+}
+$('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const card=b.closest('.it');const x=L.find(y=>y.id===card.dataset.id);if(!x)return;
+  const a=b.dataset.a;
+  if(a==='share')share(x);
+  else if(a==='map')location.href=gm(x);
+  else if(a==='dir')location.href=dir(x);
+  else if(a==='more'){const m=card.querySelector('.acts');m.classList.add('m');m.innerHTML=`<button data-a="share" class="snd">Gönder</button><button data-a="wa">WhatsApp</button><button data-a="copy">Kopyala</button><button data-a="edit">Düzenle</button><button data-a="del" style="color:var(--red)">Sil</button><button data-a="cancel">Geri</button>`}
+  else if(a==='copy')copy(msg(x),'Konum mesajı kopyalandı');
+  else if(a==='wa')location.href='https://wa.me/?text='+encodeURIComponent(msg(x));
+  else if(a==='edit'){editId=x.id;render()}
+  else if(a==='cancel'){editId=null;render()}
+  else if(a==='ok'){x.name=card.querySelector('[data-f=name]').value.trim()||x.name;x.note=card.querySelector('[data-f=note]').value.trim();editId=null;persist();render();toast('Güncellendi')}
+  else if(a==='del'){const i=L.indexOf(x);L.splice(i,1);persist();render();toast(`“${x.name}” silindi`,()=>{L.splice(i,0,x);persist();render()})}
+};
+render();
+}
+</script>
+</body>
+</html>
