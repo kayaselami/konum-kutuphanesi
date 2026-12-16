@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konum Kütüphanesi</title>
+<meta name="theme-color" content="#0f5c4c">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#101614);--card:light-dark(#fff,#18211e);--ink:light-dark(#14201c,#e9efec);--mut:light-dark(#5d6b66,#94a39d);--pri:#0f5c4c;--acc:#ffcf3f;--go:#3ddc97;--line:light-dark(#dcdcd4,#2a3632);--red:#c8371e;--soft:light-dark(#e3efe9,#1f2e29)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 14px;cursor:pointer;background:var(--line);color:var(--ink);font-weight:600}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff;padding:18px 0 22px}
+header h1{margin:0;font-size:30px;line-height:1.05}
+header p{margin:4px 0 0;opacity:.8;font-size:14px}
+#get{width:100%;min-height:64px;margin-top:16px;background:var(--acc);color:#14201c;font-size:19px;border-radius:16px}
+#cur{margin-top:12px;background:rgba(255,255,255,.1);border-radius:14px;padding:12px;display:none}
+#cur .lb{font-size:13px;opacity:.85}
+#cur .co{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+#cur .ac{font-size:13px;opacity:.85}
+#cur input{background:#fff;color:#14201c;border:0}
+#cur .chips{margin-top:10px}
+#cur .chips button{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+#cur .chips button.on{background:#fff;color:var(--pri)}
+#save{background:var(--acc);color:#14201c}
+#qs{background:var(--go);color:#0b2a22}
+</style>
+<header><div class="wrap">
+<h1>Konum Kütüphanesi</h1>
+<p>Bulunduğun yeri al, kısa bir isimle kaydet, istediğin an gönder.</p>
+<button id="get">📍 Konumumu al</button>
+<div id="cur">
+<div class="lb" id="clb">Şu anki konumun</div>
+<div class="co" id="co"></div>
+<div class="ac" id="ac"></div>
+<div class="row"><input id="nm" placeholder="Kısa isim (ör. Valilik otopark)" maxlength="40"></div>
+<div class="row"><input id="nt" placeholder="Not (isteğe bağlı)" maxlength="140"></div>
+<div class="chips" id="ccat"></div>
+<div class="chips tg" id="ctag"></div>
+<div class="phs" id="cph"></div>
+<div class="row"><button id="cphb" style="background:rgba(255,255,255,.16);color:#fff">📷 Fotoğraf ekle</button></div>
+<div class="dup" id="dup" hidden></div>
+<div class="row"><button id="save">Kaydet</button><button id="qs">Gönder</button></div>
+<div class="row" id="qspr" hidden><button id="qsp">📷 Fotoğraflı gönder</button></div>
+</div>
+</div></header>
+
+<style>
+main{padding:14px 0 110px}
+.tb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.tb .chips{flex:1 1 auto}
+#rtb{min-height:36px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+#rtb.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.ban{background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:14px}
+.ban b{font-size:15px}
+.ban .row{margin-top:8px;align-items:center}
+.ban .row button{flex:0 0 auto;min-height:36px;font-size:14px}
+.ban .chips button{min-height:32px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.it.sel{border:2px solid var(--pri);background:var(--soft)}
+.it h3{margin:0;font-size:18px;line-height:1.25;overflow-wrap:anywhere;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.it h3 .d{flex:none;font-size:15px;color:var(--pri);font-variant-numeric:tabular-nums}
+.it .nt{color:var(--mut);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.it .mt{color:var(--mut);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;background:var(--soft);color:var(--ink);border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.dt{color:var(--red);font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.acts button{font-size:13px;padding:0 4px;min-height:42px}
+.acts .snd{background:var(--pri);color:#fff}
+.pick{width:100%;margin-top:10px;font-size:14px}
+.it.sel .pick{background:var(--pri);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.ed{display:grid;gap:8px;margin-top:4px}
+.vw{display:flex;gap:8px;align-items:center}.vw input{flex:1}.vw .chips{flex:none;flex-wrap:nowrap}
+#map{height:62vh;min-height:320px;border-radius:16px;margin-top:10px;border:1px solid var(--line);background:var(--soft)}
+.mn{color:var(--mut);font-size:13px;margin:6px 0 0}
+.pp b{display:block;font-size:15px;margin-bottom:2px}.pp .m{color:#5d6b66;font-size:12px;margin-bottom:6px}.pp button{min-height:36px;font-size:13px;margin:2px 4px 0 0;padding:0 10px}.pp .g{background:#0f5c4c;color:#fff}
+.phs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.phs img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--soft);cursor:pointer;display:block}
+.pw{position:relative}.pw button{position:absolute;top:-6px;right:-6px;min-height:26px;width:26px;padding:0;border-radius:13px;background:#14201c;color:#fff;font-size:14px;line-height:1}
+.tg button{min-height:32px;font-size:13px}
+.chips.tg button.on{background:var(--red);border-color:var(--red);color:#fff}
+#cur .chips.tg button.on{background:var(--red);color:#fff}
+.st{background:var(--red)!important;color:#fff!important}
+#vw{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;align-items:center;justify-content:center;padding:10px}
+#vw img{max-width:100%;max-height:100%;border-radius:8px}
+#qsp{background:#fff;color:var(--pri)}
+#cur .dup{background:var(--acc);color:#14201c;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px;font-weight:600}
+.ed .row{margin:0}
+#rbar{position:fixed;left:0;right:0;bottom:0;background:var(--pri);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:none;z-index:5}
+#rbar .wrap{display:flex;gap:10px;align-items:center;padding:0}
+#rbar span{flex:1;font-size:14px}
+#rbar button{background:var(--acc);color:#14201c}
+#rbar #rclr{background:rgba(255,255,255,.18);color:#fff}
+</style>
+<main class="wrap">
+<div class="vw"><input id="q" type="search" placeholder="Kütüphanede ara…"><div class="chips" id="view"><button data-v="list" class="on">Liste</button><button data-v="map">Harita</button></div></div>
+<div class="tb">
+<div class="chips" id="sort"><button data-s="new" class="on">En yeni</button><button data-s="near">En yakın</button><button data-s="az">A–Z</button></div>
+<button id="rtb">Rota oluştur</button>
+</div>
+<div class="tb"><div class="chips" id="fcat"></div></div>
+<div id="ban"></div>
+<div id="list"></div>
+<div id="mapw" hidden><div id="map"></div><div class="row"><button id="fit">Tümünü sığdır</button><button id="me">Konumuma git</button></div><p class="mn" id="mn"></p></div>
+</main>
+<div id="rbar"><div class="wrap"><span id="rinfo"></span><button id="rclr">Temizle</button><button id="rgo">Rotayı aç</button></div></div>
+
+<style>
+details.tools{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin:0 auto 30px;max-width:608px}
+details.tools summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details.tools p{font-size:14px;color:var(--mut);margin:6px 0}
+details.tools textarea{min-height:110px}
+details.tools .chips{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#14201c;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:92vw;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#toast button{min-height:34px;background:var(--acc);color:#14201c}
+</style>
+<div class="wrap">
+<details class="tools" id="tools"><summary>Elle ekle · Yedek</summary>
+<p>Her satıra bir yer: isim ve yanına Google Haritalar linki ya da koordinat. Tek satır da olur, çok satır da.</p>
+<a id="slk" hidden style="display:block;margin:6px 0;font-weight:700;color:var(--pri)">↗ Linki Haritalar’da aç</a>
+<textarea id="pi" placeholder="Ali Fuat Paşa Lisesi 40.7731, 30.3948&#10;Karasu MTAL https://www.google.com/maps?q=41.09,30.69"></textarea>
+<div class="chips" id="pcat"></div>
+<div class="row"><button id="pa">Ekle</button></div>
+<p>Kayıtlar ve fotoğraflar yalnızca bu cihazın tarayıcısında durur. Ara ara yedek al; fotoğraflı yedek büyük olur.</p>
+<div class="row"><button id="ex">Yedeği indir</button><button id="exp">Fotoğraflı yedek indir</button></div>
+<div class="row"><button id="cp">Yedeği kopyala</button></div>
+<div class="row"><button id="imb">Yedek dosyası yükle</button><input type="file" id="imf" accept=".json,application/json" hidden></div>
+</details>
+</div>
+<input type="file" id="phf" accept="image/*" multiple hidden>
+<div id="vw" hidden><img id="vwi" alt="Fotoğraf"></div>
+<div id="toast"><span id="tm"></span><button id="tu" hidden>Geri al</button></div>
+
+<script>
+{
+const K='konum-kutuphanesi-v1',CATS=['Okul','Kurum','Diğer'],THR=[[.3,'300 m'],[.5,'500 m'],[1,'1 km']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L=[],cur=null,here=null,sortBy='new',catF='Tümü',editId=null,moreId=null,undo=null,tt;
+let ref=null,dest=null,thr=.5,route=false,sel=[],curCat='Diğer',pCat='Okul',editCat='Diğer';
+const TAGS=['İş yapılacak','Deprem güçlendirme','Taşındı','Yıkıldı','İsmi değişti','Kapalı'],MAXP=3;
+let curTags=[],editTags=[],curPh=[],phTarget=null;
+/* fotoğraf deposu (IndexedDB) */
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((ok,no)=>{const r=indexedDB.open('konum-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>{idbP=null;no(r.error)}}));
+const tx=(m,f)=>idb().then(db=>new Promise((ok,no)=>{const t=db.transaction('p',m);const r=f(t.objectStore('p'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}));
+const ph={put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))};
+const urls={};
+async function purl(k){if(urls[k])return urls[k];try{const b=await ph.get(k);return b?(urls[k]=URL.createObjectURL(b)):''}catch(e){return ''}}
+function fillThumbs(root){for(const im of root.querySelectorAll('img[data-ph]'))purl(im.dataset.ph).then(u=>{if(u)im.src=u})}
+async function shrink(f){
+  let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await createImageBitmap(f)}
+  const k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
+}
+async function storePhotos(it,blobs){it.ph=it.ph||[];for(const b of blobs){if(it.ph.length>=MAXP)break;const k=it.id+'-'+Math.random().toString(36).slice(2,8);try{await ph.put(k,b);it.ph.push(k)}catch(e){toast('Fotoğraf kaydedilemedi: depolama dolu olabilir')}}persist()}
+const slug=s=>s.toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g,'-').replace(/^-|-$/g,'')||'konum';
+async function shareP(x){
+  const fs=[];for(const [i,k] of (x.ph||[]).entries()){try{const b=await ph.get(k);if(b)fs.push(new File([b],`${slug(x.name)}-${i+1}.jpg`,{type:'image/jpeg'}))}catch(e){}}
+  if(fs.length&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text:msg(x)});return}catch(e){if(e.name==='AbortError')return}}
+  toast(fs.length?'Bu cihaz fotoğraflı paylaşımı desteklemiyor, sadece konum gidiyor':'Bu kayıtta fotoğraf yok');share(x);
+}
+function viewPh(k){purl(k).then(u=>{if(!u)return;$('vwi').src=u;$('vw').hidden=false})}
+$('vw').onclick=()=>{$('vw').hidden=true};
+function curPhDraw(){
+  $('cph').innerHTML=curPh.map((b,i)=>`<span class="pw"><img src="${URL.createObjectURL(b)}" alt=""><button data-i="${i}" aria-label="Fotoğrafı çıkar">×</button></span>`).join('');
+  $('cphb').hidden=curPh.length>=MAXP;$('qspr').hidden=!curPh.length;
+}
+$('cph').onclick=e=>{const i=e.target.dataset.i;if(i!=null){curPh.splice(+i,1);curPhDraw()}};
+$('cphb').onclick=()=>{phTarget='cur';$('phf').click()};
+$('ctag').onclick=e=>{const t=e.target.dataset.c;if(!t)return;curTags=curTags.includes(t)?curTags.filter(x=>x!==t):[...curTags,t];e.target.classList.toggle('on')};
+const tagChips=(on)=>TAGS.map(t=>`<button data-c="${esc(t)}" class="${on.includes(t)?'on':''}">${esc(t)}</button>`).join('');
+$('phf').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(phTarget==='cur'){for(const f of files){if(curPh.length>=MAXP)break;try{curPh.push(await shrink(f))}catch(err){toast('Fotoğraf okunamadı')}}curPhDraw();return}
+  const x=byId(phTarget);if(!x)return;const bl=[];
+  for(const f of files){if((x.ph||[]).length+bl.length>=MAXP)break;try{bl.push(await shrink(f))}catch(err){toast('Fotoğraf okunamadı')}}
+  await storePhotos(x,bl);render();toast('Fotoğraf eklendi');
+};
+try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){L=[]}
+for(const x of L)if(!CATS.includes(x.cat))x.cat='Diğer';
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){toast('Kayıt yapılamadı: tarayıcı depolaması kapalı')}};
+const f6=n=>Number(n).toFixed(6),ll=p=>`${f6(p.lat)},${f6(p.lon)}`;
+const gm=p=>`https://www.google.com/maps?q=${ll(p)}`;
+const dir=p=>`https://www.google.com/maps/dir/?api=1&destination=${ll(p)}&travelmode=driving`;
+const msg=p=>[p.name?`📍 ${p.name}`:'📍 Konumum',p.note||'',gm(p)].filter(Boolean).join('\n');
+const fmtD=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function km(a,b){const r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+const fmtKm=d=>d<1?Math.round(d*1000/10)*10+' m':d<10?d.toFixed(1).replace('.',',')+' km':Math.round(d)+' km';
+const byId=id=>L.find(x=>x.id===id);
+const chips=(el,list,on)=>{el.innerHTML=list.map(c=>`<button data-c="${esc(c)}" class="${c===on?'on':''}">${esc(c)}</button>`).join('')};
+
+function toast(t,u){$('tm').textContent=t;$('tu').hidden=!u;undo=u||null;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',u?6000:2800)}
+$('tu').onclick=()=>{if(undo){undo();undo=null}$('toast').style.display='none'};
+
+async function share(p){
+  const text=msg(p);
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+  copy(text,'Mesaj kopyalandı, WhatsApp/BiP’e yapıştır');
+}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Kopyalandı')}catch(e){toast('Kopyalanamadı')}}
+
+function locate(btn,done,silent){
+  if(!navigator.geolocation){silent||toast('Bu tarayıcı konum vermiyor');return}
+  const old=btn&&btn.textContent;if(btn){btn.textContent='Konum alınıyor…';btn.disabled=true}
+  const end=()=>{if(btn){btn.textContent=old;btn.disabled=false}};
+  navigator.geolocation.getCurrentPosition(pos=>{end();
+    here={lat:pos.coords.latitude,lon:pos.coords.longitude,acc:Math.round(pos.coords.accuracy)};done&&done(here)},
+  err=>{end();silent||toast(err.code===1?'Konum izni verilmedi. Tarayıcı ayarlarından izin ver.':'Konum alınamadı, tekrar dene.')},
+  {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+/* --- üst panel: konum al / paylaşılandan gelen --- */
+function showCur(p,label,name,note){
+  cur=p;$('cur').style.display='block';$('clb').textContent=label;
+  $('co').textContent=`${f6(p.lat)}, ${f6(p.lon)}`;
+  $('ac').textContent=p.acc?`Doğruluk ±${p.acc} m${p.acc>50?' · düşük, birkaç saniye sonra tekrar alabilirsin':''}`:'';
+  $('nm').value=name||'';$('nt').value=note||'';curCat='Diğer';chips($('ccat'),CATS,curCat);curTags=[];$('ctag').innerHTML=tagChips(curTags);curPh=[];curPhDraw();dupCheck();$('nm').focus();
+}
+$('get').onclick=()=>locate($('get'),p=>{showCur(p,'Şu anki konumun');render()});
+$('ccat').onclick=e=>{const c=e.target.dataset.c;if(c){curCat=c;chips($('ccat'),CATS,c)}};
+function add(p,name,note,cat){
+  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:(name||'').trim()||'İsimsiz konum',note:(note||'').trim(),cat:CATS.includes(cat)?cat:'Diğer',lat:+p.lat,lon:+p.lon,acc:p.acc??null,t:Date.now()};
+  L.unshift(it);return it;
+}
+const DUPM=.05;
+function nearDup(p){let b=null,bd=1e9;for(const x of L){const d=km(p,x);if(d<bd){bd=d;b=x}}return bd<=DUPM?{x:b,d:bd}:null}
+let dupOk=false;
+function dupCheck(){const d=cur&&nearDup(cur);dupOk=false;$('dup').hidden=!d;$('save').textContent='Kaydet';
+  if(d)$('dup').textContent=`Bu yer zaten kayıtlı: “${d.x.name}” (${fmtKm(d.d)}). Gönder ona göre gider; yine de yeni kayıt istersen Kaydet’e bas.`;}
+const closeCur=()=>{$('nm').value='';$('nt').value='';$('cur').style.display='none';$('dup').hidden=true;cur=null;curPh=[];curTags=[];curPhDraw()};
+$('save').onclick=()=>{if(!cur)return;const nm=$('nm').value.trim();if(!nm){$('nm').focus();toast('Kısa bir isim yaz');return}
+  if(nearDup(cur)&&!dupOk){dupOk=true;$('save').textContent='Yine de kaydet';toast('Bu yer zaten kayıtlı. Emin misin? Tekrar bas.');return}
+  const it=add(cur,nm,$('nt').value,curCat);it.tags=[...curTags];const bl=[...curPh];persist();closeCur();render();toast('Kütüphaneye eklendi');
+  if(bl.length)storePhotos(it,bl).then(render)};
+$('nm').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
+$('qs').onclick=()=>{if(!cur)return;
+  const d=nearDup(cur);if(d&&!$('nm').value.trim()){closeCur();toast(`“${d.x.name}” olarak gönderiliyor (zaten kayıtlıydı)`);share(d.x);return}
+  const nm=$('nm').value.trim()||('Gönderilen konum '+new Date().toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+  const it=add(cur,nm,$('nt').value,curCat);it.tags=[...curTags];const bl=[...curPh];persist();closeCur();render();toast('Kaydedildi, gönderiliyor');share(it);
+  if(bl.length)storePhotos(it,bl).then(render)};
+$('qsp').onclick=async()=>{if(!cur||!curPh.length)return;
+  const nm=$('nm').value.trim()||('Gönderilen konum '+new Date().toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+  const it=add(cur,nm,$('nt').value,curCat);it.tags=[...curTags];const bl=[...curPh];
+  const fs=bl.map((b,i)=>new File([b],`${slug(nm)}-${i+1}.jpg`,{type:'image/jpeg'}));
+  persist();closeCur();render();storePhotos(it,bl).then(render);
+  if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text:msg(it)})}catch(e){}}
+  else{toast('Bu cihaz fotoğraflı paylaşımı desteklemiyor, sadece konum gidiyor');share(it)}};
+
+/* --- link / koordinat çözme --- */
+function parse(s){
+  try{s=decodeURIComponent(s||'')}catch(e){s=s||''}
+  const m=s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|query|destination|ll|daddr)=(-?\d+\.?\d*),\s*(-?\d+\.?\d*)/)||s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d{3,})\s*[,; ]\s*(-?\d{1,3}\.\d{3,})/);
+  if(!m)return null;const lat=+m[1],lon=+m[2];
+  return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon,hit:m[0]}:null;
+}
+const cleanName=(line,hit)=>line.replace(/https?:\/\/\S+/g,'').replace(hit,'').replace(/[\s,;:\-–|]+$/,'').replace(/^[\s,;:\-–|]+/,'').trim();
+$('pcat').onclick=e=>{const c=e.target.dataset.c;if(c){pCat=c;chips($('pcat'),CATS,c)}};
+$('pa').onclick=()=>{
+  const lines=$('pi').value.split('\n').map(x=>x.trim()).filter(Boolean);let ok=0;const bad=[];
+  let dp=0;for(const line of lines){const p=parse(line);if(!p){bad.push(line);continue}if(nearDup(p)){dp++;continue}add(p,cleanName(line,p.hit),'',pCat);ok++}
+  if(ok){persist();render()}
+  $('pi').value=bad.join('\n');
+  toast(`${ok} eklendi`+(dp?` · ${dp} zaten kayıtlıydı, atlandı`:'')+(bad.length?` · ${bad.length} satırda koordinat yok (kısa linkler okunamaz)`:''));
+};
+
+/* --- yedek --- */
+const backup=()=>JSON.stringify({app:'Konum Kütüphanesi',v:3,saved:new Date().toLocaleString('tr-TR'),items:L},null,1);
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const dl=(txt,name)=>{const b=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('exp').onclick=async()=>{const old=$('exp').textContent;$('exp').textContent='Hazırlanıyor…';$('exp').disabled=true;
+  try{const items=[];for(const x of L){const y={...x};if(x.ph&&x.ph.length){y.phData=[];for(const k of x.ph){try{const b=await ph.get(k);if(b)y.phData.push(await b64(b))}catch(e){}}}items.push(y)}
+    dl(JSON.stringify({app:'Konum Kütüphanesi',v:3,saved:new Date().toLocaleString('tr-TR'),items}),`konum-kutuphanesi-fotolu-${stamp()}.json`)}
+  finally{$('exp').textContent=old;$('exp').disabled=false}};
+$('ex').onclick=()=>{const b=new Blob([backup()],{type:'application/json'});const a=document.createElement('a');const d=new Date();
+  a.href=URL.createObjectURL(b);a.download=`konum-kutuphanesi-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('cp').onclick=()=>copy(backup(),'Yedek kopyalandı');
+$('imb').onclick=()=>$('imf').click();
+$('imf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d.items;const ids=new Set(L.map(x=>x.id));let n=0;
+    for(const x of arr)if(x&&isFinite(x.lat)&&isFinite(x.lon)&&!ids.has(x.id)){const it={id:x.id||Math.random().toString(36).slice(2),name:String(x.name||'İsimsiz'),note:String(x.note||''),cat:CATS.includes(x.cat)?x.cat:'Diğer',tags:Array.isArray(x.tags)?x.tags.filter(t=>TAGS.includes(t)):[],lat:+x.lat,lon:+x.lon,acc:x.acc??null,t:x.t||Date.now()};L.push(it);n++;
+      if(Array.isArray(x.phData)){const bl=[];for(const u of x.phData){if(typeof u==='string'&&u.startsWith('data:image/')){try{bl.push(await (await fetch(u)).blob())}catch(e){}}}if(bl.length)await storePhotos(it,bl)}}
+    persist();render();toast(`${n} konum eklendi`)}catch(err){toast('Dosya okunamadı')}e.target.value=''};
+
+/* --- sıralama, filtre, modlar --- */
+$('q').oninput=render;
+$('sort').onclick=e=>{const s=e.target.dataset.s;if(!s)return;
+  if(s==='near'){ref=null;locate(e.target,()=>{setSort('near');toast('Konum yenilendi')});return}
+  setSort(s)};
+function setSort(s){sortBy=s;for(const b of $('sort').children)b.classList.toggle('on',b.dataset.s===s);render()}
+$('fcat').onclick=e=>{const c=e.target.dataset.c;if(c){catF=c;chips($('fcat'),['Tümü',...CATS],c);render()}};
+$('rtb').onclick=()=>{route=!route;$('rtb').classList.toggle('on',route);$('rtb').textContent=route?'Rota modunu kapat':'Rota oluştur';
+  if(route){dest=null;if(!here)locate(null,render,true);toast('Durakları seç, sıralamayı ben yaparım')}render()};
+$('rclr').onclick=()=>{sel=[];render()};
+$('rgo').onclick=()=>{
+  if(!sel.length)return;
+  let pts=sel.map(byId).filter(Boolean);const ord=[];let at=here;
+  if(at){while(pts.length){let bi=0;pts.forEach((p,i)=>{if(km(at,p)<km(at,pts[bi]))bi=i});at=pts.splice(bi,1)[0];ord.push(at)}}else ord.push(...pts);
+  const last=ord.pop();
+  let u=`https://www.google.com/maps/dir/?api=1&destination=${ll(last)}&travelmode=driving`;
+  if(here)u+=`&origin=${ll(here)}`;
+  if(ord.length)u+=`&waypoints=${ord.map(ll).join('%7C')}`;
+  location.href=u;
+};
+
+function banner(){
+  let h='';
+  if(ref){const r=byId(ref);if(!r){ref=null}else h+=`<div class="ban"><b>Merkez: ${esc(r.name)}</b><br>Mesafeler bu yere göre, en yakından sıralı.<div class="row"><button data-b="ref">Merkezi kaldır</button></div></div>`}
+  if(dest){const d=byId(dest);if(!d){dest=null}else h+=`<div class="ban"><b>Hedef: ${esc(d.name)}</b><br>${here?`Hedefe ${fmtKm(km(here,d))} · yol üstünde en fazla şu kadar sapmayla uğranabilecekler:`:'Konumun alınıyor…'}
+   <div class="row"><div class="chips" id="thr">${THR.map(([v,t])=>`<button data-t="${v}" class="${v===thr?'on':''}">${t}</button>`).join('')}</div><button data-b="dest">Kapat</button></div></div>`}
+  $('ban').innerHTML=h;
+}
+$('ban').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.b==='ref')ref=null;if(b.dataset.b==='dest')dest=null;if(b.dataset.t)thr=+b.dataset.t;render()};
+
+function render(){
+  banner();
+  const q=$('q').value.trim().toLocaleLowerCase('tr');
+  const center=ref?byId(ref):here;
+  let a=L.filter(x=>(catF==='Tümü'||x.cat===catF)&&(!q||(x.name+' '+x.note+' '+(x.tags||[]).join(' ')).toLocaleLowerCase('tr').includes(q)));
+  let extra={};
+  if(dest&&here){const d=byId(dest),base=km(here,d);
+    a=a.filter(x=>x.id!==dest).map(x=>{const dv=km(here,x)+km(x,d)-base;extra[x.id]=dv;return x}).filter(x=>extra[x.id]<=thr).sort((x,y)=>km(here,x)-km(here,y));
+  }else if(dest){a=[]}
+  else if(ref)a=a.filter(x=>x.id!==ref).sort((x,y)=>km(center,x)-km(center,y));
+  else if(sortBy==='az')a=[...a].sort((x,y)=>x.name.localeCompare(y.name,'tr'));
+  else if(sortBy==='near'&&here)a=[...a].sort((x,y)=>km(here,x)-km(here,y));
+  else a=[...a].sort((x,y)=>y.t-x.t);
+  const card=x=>{
+    if(x.id===editId)return `<div class="it" data-id="${esc(x.id)}"><div class="ed">
+     <input data-f="name" value="${esc(x.name)}" maxlength="40">
+     <input data-f="note" value="${esc(x.note)}" placeholder="Not" maxlength="140">
+     <div class="chips" data-ec>${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===editCat?'on':''}">${esc(c)}</button>`).join('')}</div>
+     <div class="chips tg" data-et>${tagChips(editTags)}</div>
+     <div class="phs">${(x.ph||[]).map(k=>`<span class="pw"><img data-ph="${esc(k)}" alt=""><button data-a="phdel" data-k="${esc(k)}" aria-label="Fotoğrafı sil">×</button></span>`).join('')}</div>
+     ${(x.ph||[]).length<MAXP?'<button data-a="phadd">📷 Fotoğraf ekle</button>':''}
+     <div class="row"><button data-a="ok" style="background:var(--pri);color:#fff">Kaydet</button><button data-a="cancel">Vazgeç</button></div></div></div>`;
+    const dist=center?`<span class="d">${fmtKm(km(center,x))}</span>`:'';
+    const on=sel.includes(x.id);
+    const acts=route?`<button class="pick" data-a="pick">${on?'✓ Durak':'Durak olarak seç'}</button>`:
+      x.id===moreId?`<div class="acts"><button data-a="share" class="snd">Gönder</button>${(x.ph||[]).length?'<button data-a="sharep" class="snd">📷 Gönder</button>':''}<button data-a="wa">WhatsApp</button><button data-a="copy">Kopyala</button><button data-a="edit">Düzenle</button><button data-a="ref">Yakındakiler</button><button data-a="dest">Yol üstü</button><button data-a="del" style="color:var(--red)">Sil</button><button data-a="back">Geri</button></div>`:
+      `<div class="acts"><button data-a="share" class="snd">Gönder</button><button data-a="map">Harita</button><button data-a="dir">Yol tarifi</button><button data-a="more">Diğer</button></div>`;
+    return `<div class="it${on?' sel':''}" data-id="${esc(x.id)}">
+     <h3><span>${esc(x.name)}</span>${dist}</h3>
+     ${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
+     ${(x.tags||[]).length?`<div class="mt">${x.tags.map(t=>`<span class="tag st">${esc(t)}</span>`).join(' ')}</div>`:''}
+     ${(x.ph||[]).length?`<div class="phs">${x.ph.map(k=>`<img data-ph="${esc(k)}" data-v="${esc(k)}" alt="Fotoğraf">`).join('')}</div>`:''}
+     <div class="mt"><span class="tag">${esc(x.cat)}</span>${extra[x.id]!=null?` · <span class="dt">${extra[x.id]<.05?'tam yol üstünde':'+'+fmtKm(extra[x.id])+' sapma'}</span>`:''} · ${fmtD(x.t)}</div>${acts}</div>`;
+  };
+  const emp=dest?(here?'Bu sapma sınırında yol üstünde kayıtlı yer yok. Sınırı büyüt.':'Konum bekleniyor…'):L.length?'Aramaya uyan konum yok.':'Henüz kayıtlı konum yok.<br>Yukarıdaki sarı butonla ilkini ekle.';
+  $('list').hidden=mapOn;$('mapw').hidden=!mapOn;
+  if(mapOn){drawMap(a,extra)}else{$('list').innerHTML=a.length?a.map(card).join(''):`<div class="empty">${emp}</div>`;fillThumbs($('list'))}
+  $('rbar').style.display=route?'block':'none';
+  $('rinfo').textContent=sel.length?`${sel.length} durak${sel.length>10?' · en fazla 10':''}`:'Durak seç';
+  $('rgo').disabled=!sel.length||sel.length>10;
+}
+$('list').onclick=e=>{
+  if(e.target.dataset.v){viewPh(e.target.dataset.v);return}
+  const b=e.target.closest('button');if(!b)return;const cardEl=b.closest('.it');const x=byId(cardEl.dataset.id);if(!x)return;
+  if(b.closest('[data-et]')){const t=b.dataset.c;editTags=editTags.includes(t)?editTags.filter(y=>y!==t):[...editTags,t];b.classList.toggle('on');return}
+  if(b.closest('[data-ec]')){editCat=b.dataset.c;for(const c of b.parentNode.children)c.classList.toggle('on',c===b);return}
+  const a=b.dataset.a;
+  if(a==='share')share(x);
+  else if(a==='map')location.href=gm(x);
+  else if(a==='dir')location.href=dir(x);
+  else if(a==='more'){moreId=x.id;render()}
+  else if(a==='back'){moreId=null;render()}
+  else if(a==='copy')copy(msg(x),'Konum mesajı kopyalandı');
+  else if(a==='wa')location.href='https://wa.me/?text='+encodeURIComponent(msg(x));
+  else if(a==='edit'){editId=x.id;editCat=x.cat;editTags=[...(x.tags||[])];render()}
+  else if(a==='sharep')shareP(x);
+  else if(a==='phadd'){x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];persist();phTarget=x.id;$('phf').click()}
+  else if(a==='phdel'){const k=b.dataset.k;x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];x.ph=(x.ph||[]).filter(y=>y!==k);persist();ph.del(k).catch(()=>{});render();toast('Fotoğraf silindi')}
+  else if(a==='cancel'){editId=null;render()}
+  else if(a==='ok'){x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];editId=null;persist();render();toast('Güncellendi')}
+  else if(a==='del'){const i=L.indexOf(x);L.splice(i,1);sel=sel.filter(s=>s!==x.id);persist();render();toast(`“${x.name}” silindi`,()=>{L.splice(i,0,x);persist();render()});setTimeout(()=>{if(!L.includes(x))for(const k of x.ph||[])ph.del(k).catch(()=>{})},9000)}
+  else if(a==='ref'){ref=x.id;dest=null;moreId=null;render();scrollTo({top:$('q').offsetTop-10,behavior:'smooth'})}
+  else if(a==='dest'){dest=x.id;ref=null;moreId=null;render();locate(null,render);scrollTo({top:$('q').offsetTop-10,behavior:'smooth'})}
+  else if(a==='pick'){sel=sel.includes(x.id)?sel.filter(s=>s!==x.id):[...sel,x.id];render()}
+};
+
+/* --- harita --- */
+let mapOn=false,map=null,mlay=null,meLay=null,fitNext=true,LF=null;
+const CC={Okul:'#0f5c4c',Kurum:'#c8371e','Diğer':'#6a4fc7'};
+function loadLeaflet(){
+  if(LF)return LF;
+  LF=new Promise((ok,no)=>{
+    const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>ok(window.L_);j.onerror=()=>{LF=null;no()};document.head.appendChild(j);
+  });return LF;
+}
+$('view').onclick=async e=>{const v=e.target.dataset.v;if(!v)return;
+  for(const b of $('view').children)b.classList.toggle('on',b.dataset.v===v);
+  mapOn=v==='map';fitNext=true;
+  if(mapOn&&!window.L){$('mn').textContent='Harita yükleniyor…';$('list').hidden=true;$('mapw').hidden=false;
+    try{await loadLeaflet()}catch(err){$('mn').textContent='Harita yüklenemedi. İnternet bağlantını kontrol et.';return}}
+  render()};
+function drawMap(a,extra){
+  const Lf=window.L;if(!Lf)return;
+  if(!map){map=Lf.map('map',{zoomControl:true}).setView([40.75,30.4],10);
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    mlay=Lf.layerGroup().addTo(map);meLay=Lf.layerGroup().addTo(map)}
+  setTimeout(()=>map.invalidateSize(),50);
+  mlay.clearLayers();meLay.clearLayers();
+  const pts=[];
+  for(const x of a){
+    const on=sel.includes(x.id),isRef=x.id===ref||x.id===dest;
+    const m=Lf.circleMarker([x.lat,x.lon],{radius:isRef?11:8,color:'#fff',weight:2,fillColor:on?'#ffcf3f':(CC[x.cat]||'#6a4fc7'),fillOpacity:1}).addTo(mlay);
+    m.bindPopup(()=>popup(x,extra[x.id]));pts.push([x.lat,x.lon]);
+  }
+  for(const id of [ref,dest]){const x=id&&byId(id);if(x&&!a.includes(x)){Lf.circleMarker([x.lat,x.lon],{radius:12,color:'#fff',weight:3,fillColor:'#14201c',fillOpacity:1}).addTo(mlay).bindPopup(()=>popup(x));pts.push([x.lat,x.lon])}}
+  if(here){Lf.circleMarker([here.lat,here.lon],{radius:7,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(meLay).bindTooltip('Buradasın');if(here.acc)Lf.circle([here.lat,here.lon],{radius:here.acc,color:'#1a73e8',weight:1,fillOpacity:.08}).addTo(meLay)}
+  $('mn').textContent=a.length?`${a.length} yer · renk: yeşil Okul, kırmızı Kurum, mor Diğer${route?', sarı seçili durak':''}`:'Bu görünümde gösterilecek yer yok.';
+  if(fitNext&&pts.length){fitNext=false;if(here)pts.push([here.lat,here.lon]);pts.length>1?map.fitBounds(pts,{padding:[30,30],maxZoom:16}):map.setView(pts[0],15)}
+}
+function popup(x,dv){
+  const d=document.createElement('div');d.className='pp';
+  const b=document.createElement('b');b.textContent=x.name;d.appendChild(b);
+  const m=document.createElement('div');m.className='m';
+  m.textContent=[x.cat,here?fmtKm(km(here,x))+' uzakta':'',dv!=null?(dv<.05?'tam yol üstünde':'+'+fmtKm(dv)+' sapma'):'',x.note].filter(Boolean).join(' · ');d.appendChild(m);
+  const btn=(t,f,g)=>{const e=document.createElement('button');e.textContent=t;if(g)e.className='g';e.onclick=f;d.appendChild(e)};
+  btn('Gönder',()=>share(x),1);btn('Yol tarifi',()=>location.href=dir(x));
+  if(route)btn(sel.includes(x.id)?'Duraktan çıkar':'Durak yap',()=>{sel=sel.includes(x.id)?sel.filter(s=>s!==x.id):[...sel,x.id];map.closePopup();render()});
+  else{btn('Yakındakiler',()=>{ref=x.id;dest=null;fitNext=true;map.closePopup();render()});btn('Yol üstü',()=>{dest=x.id;ref=null;fitNext=true;map.closePopup();render();locate(null,render)})}
+  return d;
+}
+$('fit').onclick=()=>{fitNext=true;render()};
+$('me').onclick=()=>locate($('me'),p=>{render();map&&map.setView([p.lat,p.lon],16)});
+
+/* --- paylaş menüsünden gelen --- */
+function incoming(){
+  const P=new URLSearchParams(location.search);if(!['title','text','url'].some(k=>P.get(k)))return;
+  const title=P.get('title')||'',text=P.get('text')||'',url=P.get('url')||'';
+  history.replaceState(null,'',location.pathname);
+  const all=[title,text,url].join('\n');const p=parse(all);
+  const note=text.replace(/https?:\/\/\S+/g,'').replace(title,'').trim().split('\n').filter(Boolean).join(', ').slice(0,140);
+  if(p){showCur({lat:p.lat,lon:p.lon},'Paylaşılan konum',title.replace(/https?:\/\/\S+/g,'').trim().slice(0,40),note);return}
+  $('tools').open=true;$('pi').value=[title,text,url].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const lk=(all.match(/https?:\/\/\S+/)||[])[0];
+  if(lk&&/^https:\/\//.test(lk)){$('slk').hidden=false;$('slk').href=lk}
+  toast('Kısa linkte koordinat yok. “Linki Haritalar’da aç”a dokun, pine uzun bas, üstteki koordinatı kopyala, buraya yapıştır.');
+  setTimeout(()=>$('tools').scrollIntoView({behavior:'smooth'}),300);
+}
+
+chips($('fcat'),['Tümü',...CATS],catF);chips($('pcat'),CATS,pCat);
+render();incoming();
+try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')locate(null,render,true)}).catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
