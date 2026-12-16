@@ -55,7 +55,7 @@ header p{margin:4px 0 0;opacity:.8;font-size:14px}
 <div class="chips" id="ccat"></div>
 <div class="chips tg" id="ctag"></div>
 <div class="phs" id="cph"></div>
-<div class="row"><button id="cphb" style="background:rgba(255,255,255,.16);color:#fff">📷 Fotoğraf ekle</button></div>
+<div class="row" id="cphr"><button id="cphc" style="background:rgba(255,255,255,.16);color:#fff">📷 Kamera</button><button id="cphb" style="background:rgba(255,255,255,.16);color:#fff">🖼 Galeri</button></div>
 <div class="dup" id="dup" hidden></div>
 <div class="row"><button id="save">Kaydet</button><button id="qs">Gönder</button></div>
 <div class="row" id="qspr" hidden><button id="qsp">📷 Fotoğraflı gönder</button></div>
@@ -145,7 +145,7 @@ details.tools .chips{margin-top:8px}
 <div class="row"><button id="imb">Yedek dosyası yükle</button><input type="file" id="imf" accept=".json,application/json" hidden></div>
 </details>
 </div>
-<input type="file" id="phf" accept="image/*" multiple hidden>
+<input type="file" id="phf" accept="image/*" multiple hidden><input type="file" id="phc" accept="image/*" capture="environment" hidden>
 <div id="vw" hidden><img id="vwi" alt="Fotoğraf"></div>
 <div id="toast"><span id="tm"></span><button id="tu" hidden>Geri al</button></div>
 
@@ -183,19 +183,21 @@ function viewPh(k){purl(k).then(u=>{if(!u)return;$('vwi').src=u;$('vw').hidden=f
 $('vw').onclick=()=>{$('vw').hidden=true};
 function curPhDraw(){
   $('cph').innerHTML=curPh.map((b,i)=>`<span class="pw"><img src="${URL.createObjectURL(b)}" alt=""><button data-i="${i}" aria-label="Fotoğrafı çıkar">×</button></span>`).join('');
-  $('cphb').hidden=curPh.length>=MAXP;$('qspr').hidden=!curPh.length;
+  $('cphr').hidden=curPh.length>=MAXP;$('qspr').hidden=!curPh.length;
 }
 $('cph').onclick=e=>{const i=e.target.dataset.i;if(i!=null){curPh.splice(+i,1);curPhDraw()}};
 $('cphb').onclick=()=>{phTarget='cur';$('phf').click()};
+$('cphc').onclick=()=>{phTarget='cur';$('phc').click()};
 $('ctag').onclick=e=>{const t=e.target.dataset.c;if(!t)return;curTags=curTags.includes(t)?curTags.filter(x=>x!==t):[...curTags,t];e.target.classList.toggle('on')};
 const tagChips=(on)=>TAGS.map(t=>`<button data-c="${esc(t)}" class="${on.includes(t)?'on':''}">${esc(t)}</button>`).join('');
-$('phf').onchange=async e=>{
+const onPick=async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
   if(phTarget==='cur'){for(const f of files){if(curPh.length>=MAXP)break;try{curPh.push(await shrink(f))}catch(err){toast('Fotoğraf okunamadı')}}curPhDraw();return}
   const x=byId(phTarget);if(!x)return;const bl=[];
   for(const f of files){if((x.ph||[]).length+bl.length>=MAXP)break;try{bl.push(await shrink(f))}catch(err){toast('Fotoğraf okunamadı')}}
   await storePhotos(x,bl);render();toast('Fotoğraf eklendi');
 };
+$('phf').onchange=onPick;$('phc').onchange=onPick;
 try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){L=[]}
 for(const x of L)if(!CATS.includes(x.cat))x.cat='Diğer';
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){toast('Kayıt yapılamadı: tarayıcı depolaması kapalı')}};
@@ -353,7 +355,7 @@ function render(){
      <div class="chips" data-ec>${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===editCat?'on':''}">${esc(c)}</button>`).join('')}</div>
      <div class="chips tg" data-et>${tagChips(editTags)}</div>
      <div class="phs">${(x.ph||[]).map(k=>`<span class="pw"><img data-ph="${esc(k)}" alt=""><button data-a="phdel" data-k="${esc(k)}" aria-label="Fotoğrafı sil">×</button></span>`).join('')}</div>
-     ${(x.ph||[]).length<MAXP?'<button data-a="phadd">📷 Fotoğraf ekle</button>':''}
+     ${(x.ph||[]).length<MAXP?'<div class="row" style="margin:0"><button data-a="phcam">📷 Kamera</button><button data-a="phadd">🖼 Galeri</button></div>':''}
      <div class="row"><button data-a="ok" style="background:var(--pri);color:#fff">Kaydet</button><button data-a="cancel">Vazgeç</button></div></div></div>`;
     const dist=center?`<span class="d">${fmtKm(km(center,x))}</span>`:'';
     const on=sel.includes(x.id);
@@ -389,7 +391,7 @@ $('list').onclick=e=>{
   else if(a==='wa')location.href='https://wa.me/?text='+encodeURIComponent(msg(x));
   else if(a==='edit'){editId=x.id;editCat=x.cat;editTags=[...(x.tags||[])];render()}
   else if(a==='sharep')shareP(x);
-  else if(a==='phadd'){x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];persist();phTarget=x.id;$('phf').click()}
+  else if(a==='phadd'||a==='phcam'){x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];persist();phTarget=x.id;$(a==='phcam'?'phc':'phf').click()}
   else if(a==='phdel'){const k=b.dataset.k;x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];x.ph=(x.ph||[]).filter(y=>y!==k);persist();ph.del(k).catch(()=>{});render();toast('Fotoğraf silindi')}
   else if(a==='cancel'){editId=null;render()}
   else if(a==='ok'){x.name=cardEl.querySelector('[data-f=name]').value.trim()||x.name;x.note=cardEl.querySelector('[data-f=note]').value.trim();x.cat=editCat;x.tags=[...editTags];editId=null;persist();render();toast('Güncellendi')}
